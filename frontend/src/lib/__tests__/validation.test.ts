@@ -102,4 +102,17 @@ describe('stakeFormSchema', () => {
       expect(result.error.issues[0]?.message).toBe('You must accept the terms');
     }
   });
+
+  it('rejects lock periods shorter than seven days', () => {
+    const result = stakeFormSchema.safeParse({
+      amount: '10',
+      lockPeriod: 6,
+      termsAccepted: true,
+    });
+
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.issues[0]?.message).toBe('Minimum lock period is 7 days');
+    }
+  });
 });
