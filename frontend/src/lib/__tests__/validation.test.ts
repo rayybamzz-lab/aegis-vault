@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { safeValidate, stakeRequestSchema, txIdSchema, validate } from '../validation';
+import { isValidStacksAddress, safeValidate, stakeRequestSchema, txIdSchema, validate } from '../validation';
 
 describe('validate', () => {
   it('returns parsed stake request payloads when the data is valid', () => {
@@ -25,5 +25,11 @@ describe('safeValidate', () => {
     if (!result.success) {
       expect(result.error.issues[0]?.message).toBe('Invalid transaction ID format');
     }
+  });
+});
+
+describe('isValidStacksAddress', () => {
+  it('accepts standard testnet Stacks addresses', () => {
+    expect(isValidStacksAddress('ST3FKNEZ86RG5RT7SZ5FBRGH85FZNG94ZH1MCGG6N')).toBe(true);
   });
 });
