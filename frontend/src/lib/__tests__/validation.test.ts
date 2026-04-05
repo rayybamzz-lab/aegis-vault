@@ -82,4 +82,8 @@ describe('stxToMicroStx', () => {
   it('floors fractional dust smaller than one micro-STX', () => {
     expect(stxToMicroStx(1.2345678)).toBe(1_234_567);
   });
+
+  it('rejects negative STX values provided as strings', () => {
+    expect(() => stxToMicroStx('-1.5')).toThrow('Invalid STX amount');
+  });
 });
