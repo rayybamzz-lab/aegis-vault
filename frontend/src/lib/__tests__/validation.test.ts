@@ -60,4 +60,8 @@ describe('isValidStxAmount', () => {
   it('accepts STX strings with up to six decimal places', () => {
     expect(isValidStxAmount('12.123456')).toBe(true);
   });
+
+  it('rejects STX strings with more than six decimal places', () => {
+    expect(isValidStxAmount('12.1234567')).toBe(false);
+  });
 });
