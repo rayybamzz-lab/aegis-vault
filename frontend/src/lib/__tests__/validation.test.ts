@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   isValidStacksAddress,
+  isValidStxAmount,
   isValidTxId,
   safeValidate,
   stakeRequestSchema,
@@ -52,5 +53,11 @@ describe('isValidTxId', () => {
 
   it('rejects transaction ids that are shorter than 64 hex characters', () => {
     expect(isValidTxId(`0x${'ab'.repeat(31)}`)).toBe(false);
+  });
+});
+
+describe('isValidStxAmount', () => {
+  it('accepts STX strings with up to six decimal places', () => {
+    expect(isValidStxAmount('12.123456')).toBe(true);
   });
 });
