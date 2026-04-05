@@ -49,4 +49,8 @@ describe('isValidTxId', () => {
   it('accepts uppercase hexadecimal transaction ids', () => {
     expect(isValidTxId(`0x${'AB'.repeat(32)}`)).toBe(true);
   });
+
+  it('rejects transaction ids that are shorter than 64 hex characters', () => {
+    expect(isValidTxId(`0x${'ab'.repeat(31)}`)).toBe(false);
+  });
 });
