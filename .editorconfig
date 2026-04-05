@@ -13,3 +13,9 @@ trim_trailing_whitespace = false
 
 [*.clar]
 indent_size = 2
+
+[*.html]
+indent_size = 2
+
+[.env*]
+indent_size = 2
