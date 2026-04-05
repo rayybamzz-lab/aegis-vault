@@ -32,4 +32,8 @@ describe('isValidStacksAddress', () => {
   it('accepts standard testnet Stacks addresses', () => {
     expect(isValidStacksAddress('ST3FKNEZ86RG5RT7SZ5FBRGH85FZNG94ZH1MCGG6N')).toBe(true);
   });
+
+  it('rejects lowercase characters in Stacks addresses', () => {
+    expect(isValidStacksAddress('SP3fknez86RG5RT7SZ5FBRGH85FZNG94ZH1MCGG6N')).toBe(false);
+  });
 });
