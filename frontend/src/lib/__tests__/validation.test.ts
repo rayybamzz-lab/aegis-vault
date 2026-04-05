@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { isValidStacksAddress, safeValidate, stakeRequestSchema, txIdSchema, validate } from '../validation';
+import {
+  isValidStacksAddress,
+  isValidTxId,
+  safeValidate,
+  stakeRequestSchema,
+  txIdSchema,
+  validate,
+} from '../validation';
 
 describe('validate', () => {
   it('returns parsed stake request payloads when the data is valid', () => {
@@ -35,5 +42,11 @@ describe('isValidStacksAddress', () => {
 
   it('rejects lowercase characters in Stacks addresses', () => {
     expect(isValidStacksAddress('SP3fknez86RG5RT7SZ5FBRGH85FZNG94ZH1MCGG6N')).toBe(false);
+  });
+});
+
+describe('isValidTxId', () => {
+  it('accepts uppercase hexadecimal transaction ids', () => {
+    expect(isValidTxId(`0x${'AB'.repeat(32)}`)).toBe(true);
   });
 });
