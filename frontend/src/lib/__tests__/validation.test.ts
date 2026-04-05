@@ -9,4 +9,10 @@ describe('validate', () => {
       lockPeriod: 30,
     });
   });
+
+  it('includes the invalid field path when stake request validation fails', () => {
+    expect(() => validate(stakeRequestSchema, { amount: '12.5', lockPeriod: 400 })).toThrow(
+      /Validation failed: lockPeriod:/
+    );
+  });
 });
