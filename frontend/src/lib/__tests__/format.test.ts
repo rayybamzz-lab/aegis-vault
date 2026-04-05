@@ -25,6 +25,10 @@ describe('formatSTX', () => {
   it('preserves bigint precision for large STX balances', () => {
     expect(formatSTX(123_456_789_123_456_789n)).toBe('123,456,789,123.456789');
   });
+
+  it('formats negative balances with a leading minus sign', () => {
+    expect(formatSTX(-1_500_000)).toBe('-1.50');
+  });
 });
 
 describe('formatAGS', () => {
