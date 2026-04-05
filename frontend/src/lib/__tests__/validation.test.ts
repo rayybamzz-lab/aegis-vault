@@ -71,4 +71,8 @@ describe('microStxToStx', () => {
   it('converts validated micro-STX integers into STX numbers', () => {
     expect(microStxToStx(1_500_000)).toBe(1.5);
   });
+
+  it('rejects negative micro-STX amounts', () => {
+    expect(() => microStxToStx(-1)).toThrow();
+  });
 });
