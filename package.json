@@ -10,6 +10,8 @@
     "frontend:start": "npm --prefix frontend run start",
     "frontend:lint": "npm --prefix frontend run lint",
     "lint:frontend": "npm run frontend:lint",
+    "lint:fix": "eslint . --fix",
+    "lint:frontend:fix": "npm --prefix frontend run lint:fix",
     "test": "vitest run",
     "test:watch": "vitest",
     "contracts:check": "clarinet check",
