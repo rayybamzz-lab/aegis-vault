@@ -10,6 +10,7 @@ import {
   stakeRequestSchema,
   stxToMicroStx,
   txIdSchema,
+  withdrawFormSchema,
   validate,
 } from '../validation';
 
@@ -113,6 +114,20 @@ describe('stakeFormSchema', () => {
     expect(result.success).toBe(false);
     if (!result.success) {
       expect(result.error.issues[0]?.message).toBe('Minimum lock period is 7 days');
+    }
+  });
+});
+
+describe('withdrawFormSchema', () => {
+  it('rejects zero withdrawal amounts', () => {
+    const result = withdrawFormSchema.safeParse({
+      positionId: 1,
+      amount: '0',
+    });
+
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.issues[0]?.message).toBe('Amount must be greater than 0');
     }
   });
 });
