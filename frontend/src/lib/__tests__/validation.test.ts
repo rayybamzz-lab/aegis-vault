@@ -6,6 +6,7 @@ import {
   isValidTxId,
   microStxToStx,
   safeValidate,
+  stakeFormSchema,
   stakeRequestSchema,
   stxToMicroStx,
   txIdSchema,
@@ -85,5 +86,20 @@ describe('stxToMicroStx', () => {
 
   it('rejects negative STX values provided as strings', () => {
     expect(() => stxToMicroStx('-1.5')).toThrow('Invalid STX amount');
+  });
+});
+
+describe('stakeFormSchema', () => {
+  it('requires users to accept the terms before staking', () => {
+    const result = stakeFormSchema.safeParse({
+      amount: '10',
+      lockPeriod: 30,
+      termsAccepted: false,
+    });
+
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.issues[0]?.message).toBe('You must accept the terms');
+    }
   });
 });
