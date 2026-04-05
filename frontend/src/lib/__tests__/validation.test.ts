@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { stakeRequestSchema, validate } from '../validation';
+import { safeValidate, stakeRequestSchema, txIdSchema, validate } from '../validation';
 
 describe('validate', () => {
   it('returns parsed stake request payloads when the data is valid', () => {
@@ -14,5 +14,16 @@ describe('validate', () => {
     expect(() => validate(stakeRequestSchema, { amount: '12.5', lockPeriod: 400 })).toThrow(
       /Validation failed: lockPeriod:/
     );
+  });
+});
+
+describe('safeValidate', () => {
+  it('returns a failed result instead of throwing for invalid transaction ids', () => {
+    const result = safeValidate(txIdSchema, '0x1234');
+
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.issues[0]?.message).toBe('Invalid transaction ID format');
+    }
   });
 });
