@@ -4,6 +4,7 @@ import {
   isValidStacksAddress,
   isValidStxAmount,
   isValidTxId,
+  microStxToStx,
   safeValidate,
   stakeRequestSchema,
   txIdSchema,
@@ -63,5 +64,11 @@ describe('isValidStxAmount', () => {
 
   it('rejects STX strings with more than six decimal places', () => {
     expect(isValidStxAmount('12.1234567')).toBe(false);
+  });
+});
+
+describe('microStxToStx', () => {
+  it('converts validated micro-STX integers into STX numbers', () => {
+    expect(microStxToStx(1_500_000)).toBe(1.5);
   });
 });
