@@ -7,6 +7,7 @@ import {
   microStxToStx,
   safeValidate,
   stakeRequestSchema,
+  stxToMicroStx,
   txIdSchema,
   validate,
 } from '../validation';
@@ -74,5 +75,11 @@ describe('microStxToStx', () => {
 
   it('rejects negative micro-STX amounts', () => {
     expect(() => microStxToStx(-1)).toThrow();
+  });
+});
+
+describe('stxToMicroStx', () => {
+  it('floors fractional dust smaller than one micro-STX', () => {
+    expect(stxToMicroStx(1.2345678)).toBe(1_234_567);
   });
 });
