@@ -4,6 +4,7 @@
   "description": "Decentralized STX staking protocol with AGS token rewards on Stacks blockchain",
   "type": "module",
   "scripts": {
+    "format": "prettier --write .",
     "frontend:install": "npm --prefix frontend ci",
     "frontend:dev": "npm --prefix frontend run dev",
     "frontend:build": "npm --prefix frontend run build",
