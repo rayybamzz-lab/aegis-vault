@@ -119,7 +119,10 @@
 ;; PUBLIC FUNCTIONS
 ;; ============================================
 
-;; Stake STX
+;; @desc stake: Allows users to stake STX with a specific lock period to earn rewards
+;; @param amount: The amount of STX to stake (minimum 0.01 STX)
+;; @param lock-period: The lock duration (3, 7, or 30 days)
+;; @returns (ok uint) representing the stake-id or (err uint)
 (define-public (stake (amount uint) (lock-period uint))
   (let
     (
