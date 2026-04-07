@@ -52,3 +52,7 @@ history.txt
 .vercel
 *.tsbuildinfo
 next-env.d.ts
+
+# Clarinet
+.clarinet/
+target/
