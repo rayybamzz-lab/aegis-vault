@@ -11,6 +11,11 @@
 import { AVG_BLOCK_TIME_MINUTES } from './constants';
 import { STX_DECIMALS, AGS_DECIMALS } from './constants';
 
+export const DEFAULT_FRACTION_DIGITS = 2;
+export const MAX_STX_FRACTION_DIGITS = 6;
+export const MAX_AGS_FRACTION_DIGITS = 6;
+export const DEFAULT_TRUNCATE_CHARS = 4;
+
 /**
  * Format microSTX to STX with proper decimals.
  * 
@@ -26,8 +31,8 @@ export function formatSTX(microStx: string | number | bigint): string {
   const value = BigInt(microStx);
   const stx = Number(value) / Math.pow(10, STX_DECIMALS);
   return stx.toLocaleString('en-US', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 6,
+    minimumFractionDigits: DEFAULT_FRACTION_DIGITS,
+    maximumFractionDigits: MAX_STX_FRACTION_DIGITS,
   });
 }
 
@@ -46,8 +51,8 @@ export function formatAGS(microAgs: string | number | bigint): string {
   const value = BigInt(microAgs);
   const ags = Number(value) / Math.pow(10, AGS_DECIMALS);
   return ags.toLocaleString('en-US', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 6,
+    minimumFractionDigits: DEFAULT_FRACTION_DIGITS,
+    maximumFractionDigits: MAX_AGS_FRACTION_DIGITS,
   });
 }
 
@@ -89,7 +94,7 @@ export function toMicroSTX(stx: number): bigint {
  * @returns Truncated address string (e.g., "SP3F...CGG6N")
  * @example truncateAddress("SP3FKNEZ86RG5RT7SZ5FBRGH85FZNG94ZH1MCGG6N") // "SP3F...CGG6N"
  */
-export function truncateAddress(address: string, chars = 4): string {
+export function truncateAddress(address: string, chars = DEFAULT_TRUNCATE_CHARS): string {
   if (!address) return '';
   return `${address.slice(0, chars + 2)}...${address.slice(-chars)}`;
 }
@@ -133,16 +138,16 @@ export function formatBlockHeight(height: number): string {
  */
 export function blocksToTime(blocks: number): string {
   const minutes = blocks * AVG_BLOCK_TIME_MINUTES;
-  
+
   if (minutes < 60) {
     return `${minutes} min`;
   }
-  
+
   const hours = Math.floor(minutes / 60);
   if (hours < 24) {
     return `${hours} hr${hours > 1 ? 's' : ''}`;
   }
-  
+
   const days = Math.floor(hours / 24);
   return `${days} day${days > 1 ? 's' : ''}`;
 }
@@ -161,11 +166,11 @@ export function blocksToTime(blocks: number): string {
 export function formatRelativeTime(timestamp: number): string {
   const now = Date.now() / 1000;
   const diff = now - timestamp;
-  
+
   if (diff < 60) return 'Just now';
   if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
   if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
   if (diff < 604800) return `${Math.floor(diff / 86400)}d ago`;
-  
+
   return new Date(timestamp * 1000).toLocaleDateString();
 }
