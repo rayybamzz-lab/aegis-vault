@@ -7,7 +7,7 @@ import {
 } from '@stacks/connect';
 import {
   uintCV,
-  
+
   PostConditionMode,
   FungibleConditionCode,
   makeStandardSTXPostCondition,
@@ -15,6 +15,8 @@ import {
 import { CONTRACTS } from './constants';
 
 const network = STACKS_MAINNET;
+
+export const ERR_TX_CANCELLED = 'Transaction cancelled';
 
 export interface TransactionResult {
   txId: string;
@@ -56,7 +58,7 @@ export async function executeStake(
         resolve({ txId: data.txId, success: true });
       },
       onCancel: () => {
-        reject(new Error('Transaction cancelled'));
+        reject(new Error(ERR_TX_CANCELLED));
       },
     };
 
@@ -84,7 +86,7 @@ export async function executeWithdrawRequest(
         resolve({ txId: data.txId, success: true });
       },
       onCancel: () => {
-        reject(new Error('Transaction cancelled'));
+        reject(new Error(ERR_TX_CANCELLED));
       },
     };
 
@@ -110,7 +112,7 @@ export async function executeWithdrawComplete(): Promise<TransactionResult> {
         resolve({ txId: data.txId, success: true });
       },
       onCancel: () => {
-        reject(new Error('Transaction cancelled'));
+        reject(new Error(ERR_TX_CANCELLED));
       },
     };
 
@@ -136,7 +138,7 @@ export async function executeClaimRewards(): Promise<TransactionResult> {
         resolve({ txId: data.txId, success: true });
       },
       onCancel: () => {
-        reject(new Error('Transaction cancelled'));
+        reject(new Error(ERR_TX_CANCELLED));
       },
     };
 
