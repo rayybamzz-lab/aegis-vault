@@ -9,7 +9,7 @@ import { z } from 'zod'
 
 // Stacks address validation
 export const stacksAddressSchema = z.string().regex(
-  /^(S[PM]|ST)[A-Z0-9]{39,40}$/,
+  STACKS_ADDRESS_REGEX,
   'Invalid Stacks address format'
 )
 
@@ -18,7 +18,7 @@ export const microStxSchema = z.number().int().nonnegative()
 
 // STX amount string
 export const stxAmountSchema = z.string().regex(
-  /^\d+(\.\d{1,6})?$/,
+  STX_AMOUNT_REGEX,
   'Invalid STX amount format'
 )
 
@@ -27,7 +27,7 @@ export const blockHeightSchema = z.number().int().positive()
 
 // Transaction ID
 export const txIdSchema = z.string().regex(
-  /^0x[a-fA-F0-9]{64}$/,
+  TX_ID_REGEX,
   'Invalid transaction ID format'
 )
 
@@ -193,7 +193,7 @@ export function validate<T>(
   data: unknown
 ): T {
   const result = schema.safeParse(data)
-  
+
   if (!result.success) {
     const issues = result.error.issues
     const message = issues
@@ -201,7 +201,7 @@ export function validate<T>(
       .join('; ')
     throw new ValidationError(`Validation failed: ${message}`, issues)
   }
-  
+
   return result.data
 }
 
@@ -211,11 +211,11 @@ export function safeValidate<T>(
   data: unknown
 ): { success: true; data: T } | { success: false; error: z.ZodError } {
   const result = schema.safeParse(data)
-  
+
   if (result.success) {
     return { success: true, data: result.data }
   }
-  
+
   return { success: false, error: result.error }
 }
 
@@ -248,6 +248,12 @@ export function stxToMicroStx(stx: number | string): number {
   }
   return Math.floor(amount * 1_000_000)
 }
+
+export const MICROSTACKS_FACTOR = 1_000_000;
+
+export const STACKS_ADDRESS_REGEX = /^(S[PM]|ST)[A-Z0-9]{39,40}$/;
+export const TX_ID_REGEX = /^0x[a-fA-F0-9]{64}$/;
+export const STX_AMOUNT_REGEX = /^\d+(\.\d{1,6})?$/;
 
 // ============================================================================
 // Form Validation Schemas
