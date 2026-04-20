@@ -184,7 +184,7 @@
     
     ;; Update user's stake list
     (map-set user-stake-ids staker 
-      (unwrap! (as-max-len? (append current-stakes new-stake-id) u20) ERR-MAX-STAKES-REACHED))
+      (unwrap! (as-max-len? (append current-stakes new-stake-id) MAX-STAKES-PER-USER) ERR-MAX-STAKES-REACHED))
     
     ;; Update totals
     (map-set user-total-staked staker 
