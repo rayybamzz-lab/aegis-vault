@@ -3,6 +3,8 @@
 
 import { z } from 'zod'
 
+export const MICROSTACKS_FACTOR = 1_000_000;
+
 // ============================================================================
 // Base Schemas
 // ============================================================================
@@ -193,7 +195,7 @@ export function validate<T>(
   data: unknown
 ): T {
   const result = schema.safeParse(data)
-  
+
   if (!result.success) {
     const issues = result.error.issues
     const message = issues
@@ -201,7 +203,7 @@ export function validate<T>(
       .join('; ')
     throw new ValidationError(`Validation failed: ${message}`, issues)
   }
-  
+
   return result.data
 }
 
@@ -211,11 +213,11 @@ export function safeValidate<T>(
   data: unknown
 ): { success: true; data: T } | { success: false; error: z.ZodError } {
   const result = schema.safeParse(data)
-  
+
   if (result.success) {
     return { success: true, data: result.data }
   }
-  
+
   return { success: false, error: result.error }
 }
 
@@ -237,7 +239,7 @@ export function isValidStxAmount(amount: string): boolean {
 // Parse and validate micro-STX to STX
 export function microStxToStx(microStx: number): number {
   const validated = microStxSchema.parse(microStx)
-  return validated / 1_000_000
+  return validated / MICROSTACKS_FACTOR
 }
 
 // Parse and validate STX to micro-STX
@@ -246,7 +248,7 @@ export function stxToMicroStx(stx: number | string): number {
   if (isNaN(amount) || amount < 0) {
     throw new Error('Invalid STX amount')
   }
-  return Math.floor(amount * 1_000_000)
+  return Math.floor(amount * MICROSTACKS_FACTOR)
 }
 
 // ============================================================================
