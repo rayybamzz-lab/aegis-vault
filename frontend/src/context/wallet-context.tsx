@@ -21,6 +21,13 @@ import React, {
 import { AppConfig, UserSession, showConnect } from '@stacks/connect';
 import { STACKS_MAINNET, STACKS_TESTNET, StacksNetwork } from '@stacks/network';
 
+export const APP_METADATA = {
+  name: 'Aegis Vault',
+  icon: '/images/logo.png',
+};
+
+export const SESSION_CHECK_INTERVAL_MS = 1000;
+
 /**
  * Internal state shape for wallet connection.
  */
@@ -100,7 +107,7 @@ export function WalletProvider({ children }: WalletProviderProps) {
     };
 
     checkUserSession();
-    const interval = setInterval(checkUserSession, 1000);
+    const interval = setInterval(checkUserSession, SESSION_CHECK_INTERVAL_MS);
     return () => clearInterval(interval);
   }, []);
 
@@ -109,8 +116,8 @@ export function WalletProvider({ children }: WalletProviderProps) {
 
     showConnect({
       appDetails: {
-        name: 'Aegis Vault',
-        icon: window.location.origin + '/images/logo.png',
+        name: APP_METADATA.name,
+        icon: window.location.origin + APP_METADATA.icon,
       },
       redirectTo: '/',
       onFinish: () => {
