@@ -193,7 +193,7 @@ export function validate<T>(
   data: unknown
 ): T {
   const result = schema.safeParse(data)
-  
+
   if (!result.success) {
     const issues = result.error.issues
     const message = issues
@@ -201,7 +201,7 @@ export function validate<T>(
       .join('; ')
     throw new ValidationError(`Validation failed: ${message}`, issues)
   }
-  
+
   return result.data
 }
 
@@ -211,11 +211,11 @@ export function safeValidate<T>(
   data: unknown
 ): { success: true; data: T } | { success: false; error: z.ZodError } {
   const result = schema.safeParse(data)
-  
+
   if (result.success) {
     return { success: true, data: result.data }
   }
-  
+
   return { success: false, error: result.error }
 }
 
@@ -250,6 +250,14 @@ export function stxToMicroStx(stx: number | string): number {
 }
 
 // ============================================================================
+// Form Validation Thresholds
+// ============================================================================
+
+export const MAX_FORM_STAKE_STX = 1_000_000_000;
+export const MIN_FORM_LOCK_DAYS = 7;
+export const MAX_FORM_LOCK_DAYS = 365;
+
+// ============================================================================
 // Form Validation Schemas
 // ============================================================================
 
@@ -258,11 +266,11 @@ export const stakeFormSchema = z.object({
     .min(1, 'Amount is required')
     .refine(val => !isNaN(parseFloat(val)), 'Must be a valid number')
     .refine(val => parseFloat(val) > 0, 'Amount must be greater than 0')
-    .refine(val => parseFloat(val) <= 1_000_000_000, 'Amount exceeds maximum'),
+    .refine(val => parseFloat(val) <= MAX_FORM_STAKE_STX, 'Amount exceeds maximum'),
   lockPeriod: z.number()
     .int('Lock period must be a whole number')
-    .min(7, 'Minimum lock period is 7 days')
-    .max(365, 'Maximum lock period is 365 days'),
+    .min(MIN_FORM_LOCK_DAYS, `Minimum lock period is ${MIN_FORM_LOCK_DAYS} days`)
+    .max(MAX_FORM_LOCK_DAYS, `Maximum lock period is ${MAX_FORM_LOCK_DAYS} days`),
   termsAccepted: z.boolean().refine(val => val === true, 'You must accept the terms'),
 })
 
