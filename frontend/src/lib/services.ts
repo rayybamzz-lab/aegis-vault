@@ -4,6 +4,11 @@
 
 const STORAGE_PREFIX = 'aegis_vault_';
 
+export const DEFAULT_CACHE_TTL_MS = 60000;
+export const DEFAULT_RETRY_ATTEMPTS = 3;
+export const DEFAULT_RETRY_DELAY_MS = 1000;
+export const MAX_LOG_HISTORY = 50;
+
 /**
  * Storage service with type safety and prefixing
  */
@@ -128,7 +133,7 @@ export const cache = {
   /**
    * Sets a cached value
    */
-  set<T>(key: string, data: T, ttlMs: number = 60000): void {
+  set<T>(key: string, data: T, ttlMs: number = DEFAULT_CACHE_TTL_MS): void {
     memoryCache.set(key, {
       data,
       timestamp: Date.now(),
@@ -156,11 +161,11 @@ export const cache = {
   async getOrFetch<T>(
     key: string,
     fetcher: () => Promise<T>,
-    ttlMs: number = 60000
+    ttlMs: number = DEFAULT_CACHE_TTL_MS
   ): Promise<T> {
     const cached = this.get<T>(key);
     if (cached !== null) return cached;
-    
+
     const data = await fetcher();
     this.set(key, data, ttlMs);
     return data;
@@ -181,7 +186,7 @@ class EventEmitter {
       this.events.set(event, new Set());
     }
     this.events.get(event)!.add(callback as EventCallback);
-    
+
     // Return unsubscribe function
     return () => this.off(event, callback as EventCallback);
   }
@@ -334,8 +339,8 @@ export async function retry<T>(
   options: RetryOptions = {}
 ): Promise<T> {
   const {
-    maxAttempts = 3,
-    delayMs = 1000,
+    maxAttempts = DEFAULT_RETRY_ATTEMPTS,
+    delayMs = DEFAULT_RETRY_DELAY_MS,
     backoff = 'exponential',
     onRetry,
   } = options;
@@ -347,7 +352,7 @@ export async function retry<T>(
       return await fn();
     } catch (error) {
       lastError = error instanceof Error ? error : new Error(String(error));
-      
+
       if (attempt === maxAttempts) {
         throw lastError;
       }
