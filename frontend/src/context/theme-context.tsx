@@ -6,10 +6,17 @@ import React, {
   useState,
   useCallback,
   useEffect,
-  ReactNode,
-} from 'react';
+import {
+    ReactNode,
+  } from 'react';
 
-type Theme = 'dark' | 'light';
+export const THEME_STORAGE_KEY = 'theme';
+export const THEMES = {
+  DARK: 'dark',
+  LIGHT: 'light',
+} as const;
+
+type Theme = typeof THEMES[keyof typeof THEMES];
 
 interface ThemeContextValue {
   theme: Theme;
@@ -35,25 +42,25 @@ interface ThemeProviderProps {
  */
 export function ThemeProvider({
   children,
-  defaultTheme = 'dark',
+  defaultTheme = THEMES.DARK,
 }: ThemeProviderProps) {
   const [theme, setThemeState] = useState<Theme>(defaultTheme);
 
   useEffect(() => {
-    const stored = localStorage.getItem('theme') as Theme | null;
+    const stored = localStorage.getItem(THEME_STORAGE_KEY) as Theme | null;
     if (stored) {
       setThemeState(stored);
     }
   }, []);
 
   useEffect(() => {
-    document.documentElement.classList.remove('light', 'dark');
+    document.documentElement.classList.remove(THEMES.LIGHT, THEMES.DARK);
     document.documentElement.classList.add(theme);
-    localStorage.setItem('theme', theme);
+    localStorage.setItem(THEME_STORAGE_KEY, theme);
   }, [theme]);
 
   const toggleTheme = useCallback(() => {
-    setThemeState((prev) => (prev === 'dark' ? 'light' : 'dark'));
+    setThemeState((prev) => (prev === THEMES.DARK ? THEMES.LIGHT : THEMES.DARK));
   }, []);
 
   const setTheme = useCallback((newTheme: Theme) => {
