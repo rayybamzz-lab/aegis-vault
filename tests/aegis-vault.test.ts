@@ -1,23 +1,35 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { ClarityType } from "@stacks/transactions";
 import { initSimnet } from "@stacks/clarinet-sdk";
 import { Cl } from "../node_modules/@stacks/clarinet-sdk/node_modules/@stacks/transactions/dist/index.js";
 
-// Initialize simnet
-const simnet = await initSimnet();
-const accounts = simnet.getAccounts();
-const deployer = accounts.get("deployer")!;
-const wallet1 = accounts.get("wallet_1")!;
-const wallet2 = accounts.get("wallet_2")!;
+let simnet: Awaited<ReturnType<typeof initSimnet>>;
+let accounts: Map<string, string>;
+let deployer: string;
+let wallet1: string;
+let wallet2: string;
+let DEPLOYER_ADDR: string;
+let WALLET1_ADDR: string;
+let WALLET2_ADDR: string;
+let VAULT_CONTRACT: string;
+let TREASURY_CONTRACT: string;
+let TOKEN_CONTRACT: string;
 
-const DEPLOYER_ADDR = deployer;
-const WALLET1_ADDR = wallet1;
-const WALLET2_ADDR = wallet2;
+beforeEach(async () => {
+  simnet = await initSimnet();
+  accounts = simnet.getAccounts();
+  deployer = accounts.get("deployer")!;
+  wallet1 = accounts.get("wallet_1")!;
+  wallet2 = accounts.get("wallet_2")!;
 
-// Simnet needs the exact contract identifier
-const VAULT_CONTRACT = `${DEPLOYER_ADDR}.aegis-vault-v3`;
-const TREASURY_CONTRACT = `${DEPLOYER_ADDR}.aegis-treasury`;
-const TOKEN_CONTRACT = `${DEPLOYER_ADDR}.aegis-token-v3`;
+  DEPLOYER_ADDR = deployer;
+  WALLET1_ADDR = wallet1;
+  WALLET2_ADDR = wallet2;
+
+  VAULT_CONTRACT = `${DEPLOYER_ADDR}.aegis-vault-v3`;
+  TREASURY_CONTRACT = `${DEPLOYER_ADDR}.aegis-treasury`;
+  TOKEN_CONTRACT = `${DEPLOYER_ADDR}.aegis-token-v3`;
+}, 45000);
 
 // Helper to check ClarityType (handles string or number)
 function checkType(val: any, expected: ClarityType): boolean {
@@ -27,8 +39,8 @@ function checkType(val: any, expected: ClarityType): boolean {
     const typeMap: Record<number, string> = {
       [ClarityType.ResponseOk]: 'ok',
       [ClarityType.ResponseErr]: 'err',
-      [ClarityType.BoolTrue]: 'bool',
-      [ClarityType.BoolFalse]: 'bool',
+      [ClarityType.BoolTrue]: 'true',
+      [ClarityType.BoolFalse]: 'false',
       [ClarityType.Tuple]: 'tuple',
       [ClarityType.UInt]: 'uint',
       [ClarityType.Int]: 'int',
@@ -69,6 +81,12 @@ function getErrValue(result: any): any {
 // ============================================
 
 describe("Aegis Token", () => {
+  it("starts with zero token supply", () => {
+    const supplyResult = simnet.callReadOnlyFn("aegis-token-v3", "get-total-supply", [], DEPLOYER_ADDR);
+    expect(isOk(supplyResult.result)).toBe(true);
+    expect((getOkValue(supplyResult.result) as any).value).toBe(0n);
+  });
+
   it("should return correct token metadata", () => {
     const nameResult = simnet.callReadOnlyFn("aegis-token-v3", "get-name", [], DEPLOYER_ADDR);
     expect(isOk(nameResult.result)).toBe(true);
@@ -97,8 +115,71 @@ describe("Aegis Token", () => {
     expect(isOk(block.result)).toBe(true);
   });
 
+  it("deployer can remove minter", () => {
+    simnet.callPublicFn("aegis-token-v3", "add-minter", [Cl.principal(VAULT_CONTRACT)], DEPLOYER_ADDR);
+    const block = simnet.callPublicFn("aegis-token-v3", "remove-minter", [Cl.principal(VAULT_CONTRACT)], DEPLOYER_ADDR);
+    expect(isOk(block.result)).toBe(true);
+  });
+
+  it("removed minters can no longer mint", () => {
+    simnet.callPublicFn("aegis-token-v3", "add-minter", [Cl.principal(WALLET1_ADDR)], DEPLOYER_ADDR);
+    simnet.callPublicFn("aegis-token-v3", "remove-minter", [Cl.principal(WALLET1_ADDR)], DEPLOYER_ADDR);
+    const block = simnet.callPublicFn("aegis-token-v3", "mint", [Cl.principal(WALLET1_ADDR), Cl.uint(1000)], WALLET1_ADDR);
+    expect(isErr(block.result)).toBe(true);
+    expect((getErrValue(block.result) as any).value).toBe(7005n);
+  });
+
   it("non-deployer cannot add minter", () => {
     const block = simnet.callPublicFn("aegis-token-v3", "add-minter", [Cl.principal(VAULT_CONTRACT)], WALLET1_ADDR);
+    expect(isErr(block.result)).toBe(true);
+    expect((getErrValue(block.result) as any).value).toBe(7001n);
+  });
+
+  it("non-deployer cannot remove minter", () => {
+    simnet.callPublicFn("aegis-token-v3", "add-minter", [Cl.principal(VAULT_CONTRACT)], DEPLOYER_ADDR);
+    const block = simnet.callPublicFn("aegis-token-v3", "remove-minter", [Cl.principal(VAULT_CONTRACT)], WALLET1_ADDR);
+    expect(isErr(block.result)).toBe(true);
+    expect((getErrValue(block.result) as any).value).toBe(7001n);
+  });
+
+  it("cannot transfer zero tokens", () => {
+    const block = simnet.callPublicFn(
+      "aegis-token-v3",
+      "transfer",
+      [Cl.uint(0), Cl.principal(WALLET1_ADDR), Cl.principal(WALLET2_ADDR), Cl.none()],
+      WALLET1_ADDR
+    );
+    expect(isErr(block.result)).toBe(true);
+    expect((getErrValue(block.result) as any).value).toBe(7004n);
+  });
+
+  it("cannot burn zero tokens", () => {
+    const block = simnet.callPublicFn("aegis-token-v3", "burn", [Cl.uint(0)], WALLET1_ADDR);
+    expect(isErr(block.result)).toBe(true);
+    expect((getErrValue(block.result) as any).value).toBe(7004n);
+  });
+
+  it("deployer can update the token uri", () => {
+    const block = simnet.callPublicFn(
+      "aegis-token-v3",
+      "set-token-uri",
+      [Cl.some(Cl.stringUtf8("https://aegis.finance/token-updated.json"))],
+      DEPLOYER_ADDR
+    );
+    expect(isOk(block.result)).toBe(true);
+
+    const uriResult = simnet.callReadOnlyFn("aegis-token-v3", "get-token-uri", [], DEPLOYER_ADDR);
+    expect(isOk(uriResult.result)).toBe(true);
+    expect((getOkValue(uriResult.result) as any).value.value).toBe("https://aegis.finance/token-updated.json");
+  });
+
+  it("non-deployer cannot update the token uri", () => {
+    const block = simnet.callPublicFn(
+      "aegis-token-v3",
+      "set-token-uri",
+      [Cl.some(Cl.stringUtf8("https://aegis.finance/token-updated.json"))],
+      WALLET1_ADDR
+    );
     expect(isErr(block.result)).toBe(true);
     expect((getErrValue(block.result) as any).value).toBe(7001n);
   });
@@ -139,6 +220,22 @@ describe("Aegis Vault", () => {
     expect(isOk(s3.result)).toBe(true);
   });
 
+  it("cannot request withdrawal for a missing stake", () => {
+    const block = simnet.callPublicFn("aegis-vault-v3", "request-withdrawal", [Cl.uint(999)], WALLET1_ADDR);
+    expect(isErr(block.result)).toBe(true);
+    expect((getErrValue(block.result) as any).value).toBe(1007n);
+  });
+
+  it("cannot request withdrawal twice before completing it", () => {
+    simnet.callPublicFn("aegis-vault-v3", "stake", [Cl.uint(1000000), Cl.uint(3)], WALLET1_ADDR);
+    const first = simnet.callPublicFn("aegis-vault-v3", "request-withdrawal", [Cl.uint(1)], WALLET1_ADDR);
+    expect(isOk(first.result)).toBe(true);
+
+    const second = simnet.callPublicFn("aegis-vault-v3", "request-withdrawal", [Cl.uint(1)], WALLET1_ADDR);
+    expect(isErr(second.result)).toBe(true);
+    expect((getErrValue(second.result) as any).value).toBe(1008n);
+  });
+
   it("can request withdrawal but not complete immediately", () => {
     simnet.callPublicFn("aegis-vault-v3", "stake", [Cl.uint(1000000), Cl.uint(3)], WALLET1_ADDR);
     const block = simnet.callPublicFn("aegis-vault-v3", "request-withdrawal", [Cl.uint(1)], WALLET1_ADDR);
@@ -147,10 +244,30 @@ describe("Aegis Vault", () => {
     expect(isErr(complete.result)).toBe(true);
   });
 
+  it("can complete withdrawal after the cooldown window", () => {
+    simnet.callPublicFn("aegis-vault-v3", "stake", [Cl.uint(1000000), Cl.uint(3)], WALLET1_ADDR);
+    simnet.callPublicFn("aegis-vault-v3", "request-withdrawal", [Cl.uint(1)], WALLET1_ADDR);
+    simnet.mineEmptyBlocks(144);
+
+    const complete = simnet.callPublicFn("aegis-vault-v3", "complete-withdrawal", [], WALLET1_ADDR);
+    expect(isOk(complete.result)).toBe(true);
+
+    const again = simnet.callPublicFn("aegis-vault-v3", "request-withdrawal", [Cl.uint(1)], WALLET1_ADDR);
+    expect(isErr(again.result)).toBe(true);
+    expect((getErrValue(again.result) as any).value).toBe(1007n);
+  });
+
   it("can emergency withdraw", () => {
     simnet.callPublicFn("aegis-vault-v3", "stake", [Cl.uint(1000000), Cl.uint(3)], WALLET1_ADDR);
     const block = simnet.callPublicFn("aegis-vault-v3", "emergency-withdraw", [Cl.uint(1)], WALLET1_ADDR);
     expect(isOk(block.result)).toBe(true);
+  });
+
+  it("cannot claim rewards before any rewards accrue", () => {
+    simnet.callPublicFn("aegis-vault-v3", "stake", [Cl.uint(1000000), Cl.uint(7)], WALLET1_ADDR);
+    const block = simnet.callPublicFn("aegis-vault-v3", "claim-rewards", [Cl.uint(1)], WALLET1_ADDR);
+    expect(isErr(block.result)).toBe(true);
+    expect((getErrValue(block.result) as any).value).toBe(1002n);
   });
 
   it("admin can set paused", () => {
@@ -161,6 +278,28 @@ describe("Aegis Vault", () => {
     expect((getErrValue(s1.result) as any).value).toBe(1004n);
     const p2 = simnet.callPublicFn("aegis-vault-v3", "set-paused", [Cl.bool(false)], DEPLOYER_ADDR);
     expect(isOk(p2.result)).toBe(true);
+  });
+
+  it("vault stats reflect the paused state", () => {
+    simnet.callPublicFn("aegis-vault-v3", "set-paused", [Cl.bool(true)], DEPLOYER_ADDR);
+    const stats = simnet.callReadOnlyFn("aegis-vault-v3", "get-vault-stats", [], DEPLOYER_ADDR);
+    const result = stats.result as any;
+    const statsData = result.data || result.value;
+    expect(checkType(statsData["is-paused"].type ?? statsData["is-paused"], ClarityType.BoolTrue)).toBe(true);
+  });
+
+  it("vault stats track unique stakers and stake ids", () => {
+    simnet.callPublicFn("aegis-vault-v3", "stake", [Cl.uint(1000000), Cl.uint(3)], WALLET1_ADDR);
+    simnet.callPublicFn("aegis-vault-v3", "stake", [Cl.uint(2000000), Cl.uint(7)], WALLET1_ADDR);
+    simnet.callPublicFn("aegis-vault-v3", "stake", [Cl.uint(3000000), Cl.uint(30)], WALLET2_ADDR);
+
+    const stats = simnet.callReadOnlyFn("aegis-vault-v3", "get-vault-stats", [], DEPLOYER_ADDR);
+    const result = stats.result as any;
+    const statsData = result.data || result.value;
+
+    expect(statsData["stake-counter"].value).toBe(3n);
+    expect(statsData["total-stakers"].value).toBe(2n);
+    expect(statsData["total-staked"].value).toBe(6000000n);
   });
 
   it("non-admin cannot pause", () => {
@@ -175,12 +314,33 @@ describe("Aegis Treasury", () => {
     const block = simnet.callPublicFn("aegis-treasury", "add-vault", [Cl.principal(VAULT_CONTRACT)], DEPLOYER_ADDR);
     expect(isOk(block.result)).toBe(true);
     const isVault = simnet.callReadOnlyFn("aegis-treasury", "is-vault", [Cl.principal(VAULT_CONTRACT)], DEPLOYER_ADDR);
-    expect(isVault.result.type).toBe(ClarityType.BoolTrue);
+    expect(checkType(isVault.result.type, ClarityType.BoolTrue)).toBe(true);
+  });
+
+  it("non-admin cannot add vault", () => {
+    const block = simnet.callPublicFn("aegis-treasury", "add-vault", [Cl.principal(VAULT_CONTRACT)], WALLET1_ADDR);
+    expect(isErr(block.result)).toBe(true);
+    expect((getErrValue(block.result) as any).value).toBe(8001n);
+  });
+
+  it("admin can remove vault access", () => {
+    simnet.callPublicFn("aegis-treasury", "add-vault", [Cl.principal(VAULT_CONTRACT)], DEPLOYER_ADDR);
+    const block = simnet.callPublicFn("aegis-treasury", "remove-vault", [Cl.principal(VAULT_CONTRACT)], DEPLOYER_ADDR);
+    expect(isOk(block.result)).toBe(true);
+
+    const isVault = simnet.callReadOnlyFn("aegis-treasury", "is-vault", [Cl.principal(VAULT_CONTRACT)], DEPLOYER_ADDR);
+    expect(checkType(isVault.result.type, ClarityType.BoolFalse)).toBe(true);
+  });
+
+  it("cannot receive zero STX into treasury", () => {
+    const block = simnet.callPublicFn("aegis-treasury", "receive-stx", [Cl.uint(0)], WALLET1_ADDR);
+    expect(isErr(block.result)).toBe(true);
+    expect((getErrValue(block.result) as any).value).toBe(8003n);
   });
 
   it("can view treasury stats", () => {
     const stats = simnet.callReadOnlyFn("aegis-treasury", "get-stats", [], DEPLOYER_ADDR);
-    expect(stats.result.type).toBe(ClarityType.Tuple);
+    expect(checkType(stats.result.type, ClarityType.Tuple)).toBe(true);
   });
 });
 

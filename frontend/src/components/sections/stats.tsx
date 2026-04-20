@@ -2,7 +2,7 @@
 
 /**
  * @file Protocol statistics display section
- * 
+ *
  * Displays key protocol metrics including TVL, user count,
  * rewards distributed, and current block height.
  */
@@ -13,7 +13,7 @@ import { useNetwork } from '@/hooks/use-network';
 import { formatSTX, formatBlockHeight } from '@/lib/format';
 import {
   BarChart3,
-  Users,
+  Clock3,
   Gift,
   Box,
   TrendingUp,
@@ -21,6 +21,13 @@ import {
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
+
+const STAT_HIGHLIGHTS = [
+  'Capital depth',
+  'User participation',
+  'Rewards throughput',
+  'Chain sync status'
+];
 
 /**
  * Stats section displays real-time protocol metrics.
@@ -33,7 +40,7 @@ export function Stats() {
   const stats = [
     {
       label: 'Total Value Locked',
-      value: formatSTX(BigInt(1500000000000)),
+      value: formatSTX(1500000000000n),
       unit: 'STX',
       note: 'Capital actively securing vault strategies',
       icon: BarChart3,
@@ -43,15 +50,15 @@ export function Stats() {
     {
       label: 'Cooldown Period',
       value: '24h',
-      unit: 'Users',
-      note: 'Wallets with live positions in the protocol',
-      icon: Users,
+      unit: 'Window',
+      note: 'Withdrawal requests unlock after one full day',
+      icon: Clock3,
       color: 'text-aegis-purple',
       glow: 'shadow-aegis-purple/10'
     },
     {
       label: 'Rewards Distributed',
-      value: formatSTX(BigInt(50000000000)),
+      value: formatSTX(50000000000n),
       unit: 'AGS',
       note: 'Governance incentives paid to participants',
       icon: Gift,
@@ -67,13 +74,6 @@ export function Stats() {
       color: 'text-aegis-indigo',
       glow: 'shadow-aegis-indigo/10'
     },
-  ];
-
-  const highlights = [
-    'Capital depth',
-    'User participation',
-    'Rewards throughput',
-    'Chain sync status'
   ];
 
   return (
@@ -109,7 +109,7 @@ export function Stats() {
               Use these numbers to sanity-check vault health before staking. The cards below separate capital, participation, rewards, and chain sync so the protocol state is easier to scan.
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
-              {highlights.map((highlight) => (
+              {STAT_HIGHLIGHTS.map((highlight) => (
                 <span
                   key={highlight}
                   className="rounded-full border border-border/50 bg-muted/30 px-3 py-1.5 text-xs font-bold uppercase tracking-widest text-muted-foreground"

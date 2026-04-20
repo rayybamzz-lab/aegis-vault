@@ -1,10 +1,10 @@
 /**
  * @file Staking utilities for Aegis Vault
- * 
+ *
  * Provides functions for interacting with the Aegis Staking protocol,
  * including staker info retrieval, APY calculation, tier determination,
  * and reward estimation.
- * 
+ *
  * @author Aegis Vault Team
  */
 import { CONTRACTS, TIERS, BLOCKS_PER_YEAR } from './constants';
@@ -38,16 +38,16 @@ export async function getStakerInfo(address: string): Promise<StakerInfo | null>
       'get-staker-info',
       [`0x${Buffer.from(address).toString('hex')}`]
     );
-    
+
     if (!result.okay || !result.result) {
       return null;
     }
-    
+
     const cv = hexToCV(result.result);
     const value = cvToValue(cv);
-    
+
     if (!value) return null;
-    
+
     return {
       amountStaked: BigInt(value['amount-staked'] || 0),
       stakeStartBlock: Number(value['stake-start-block'] || 0),
@@ -73,14 +73,14 @@ export async function getPoolStats(): Promise<PoolStats | null> {
       'get-pool-stats',
       []
     );
-    
+
     if (!result.okay || !result.result) {
       return null;
     }
-    
+
     const cv = hexToCV(result.result);
     const value = cvToValue(cv);
-    
+
     return {
       totalStaked: BigInt(value['total-staked'] || 0),
       totalStakers: Number(value['total-stakers'] || 0),
@@ -97,8 +97,9 @@ export async function getPoolStats(): Promise<PoolStats | null> {
  * Calculate APY based on stake amount and tier
  */
 export function calculateAPY(stakeAmount: bigint, tier: number): number {
-  const baseAPY = TIERS[tier]?.baseApy || 12;
-  const tierMultiplier = TIERS[tier]?.multiplier || 1.0;
+  const clampedTier = Math.max(0, Math.min(tier, TIERS.length - 1));
+  const baseAPY = TIERS[clampedTier]?.baseApy || 12;
+  const tierMultiplier = TIERS[clampedTier]?.multiplier || 1.0;
   return baseAPY * tierMultiplier;
 }
 
@@ -120,13 +121,13 @@ export function calculateEstimatedRewards(
  */
 export function determineTier(stakeAmount: bigint): number {
   const stakeSTX = Number(stakeAmount) / 1e6;
-  
+
   for (let i = TIERS.length - 1; i >= 0; i--) {
     if (stakeSTX >= TIERS[i].minStake) {
       return i;
     }
   }
-  
+
   return 0;
 }
 
@@ -135,4 +136,34 @@ export function determineTier(stakeAmount: bigint): number {
  */
 export function getTierByName(name: string): (typeof TIERS)[number] {
   return TIERS.find(t => t.name === name) || TIERS[0];
+}
+
+/**
+ * Convert microSTX stake amount to a human-readable STX value.
+ *
+ * @param microStx - Amount in microSTX
+ * @returns Amount in STX as a floating-point number
+ */
+export function stakeAmountToSTX(microStx: bigint): number {
+  return Number(microStx) / 1e6;
+}
+
+/**
+ * Returns true if the staker has an active stake (amount > 0).
+ *
+ * @param info - StakerInfo from getStakerInfo
+ * @returns True when the staker currently has funds staked
+ */
+export function isActiveStaker(info: StakerInfo | null): boolean {
+  return info !== null && info.amountStaked > 0n;
+}
+
+/**
+ * Returns true if the staker has pending rewards to claim.
+ *
+ * @param info - StakerInfo from getStakerInfo
+ * @returns True when pendingRewards is greater than zero
+ */
+export function hasClaimableRewards(info: StakerInfo | null): boolean {
+  return info !== null && info.pendingRewards > 0n;
 }

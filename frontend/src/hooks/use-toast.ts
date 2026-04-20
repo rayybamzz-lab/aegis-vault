@@ -16,6 +16,9 @@ interface UseToastReturn {
     toasts: Toast[];
     addToast: (toast: Omit<Toast, 'id'>) => string;
     removeToast: (id: string) => void;
+    clearAll: () => void;
+    toastSuccess: (message: string, description?: string) => string;
+    toastError: (message: string, description?: string) => string;
 }
 
 export function useToast(): UseToastReturn {
@@ -26,23 +29,43 @@ export function useToast(): UseToastReturn {
     }, []);
 
     const addToast = useCallback((toast: Omit<Toast, 'id'>) => {
-        const id = Math.random().toString(36).substring(2, 9);
+        const id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
         const newToast = { ...toast, id };
 
         setToasts((prev) => [...prev, newToast]);
 
         if (toast.duration !== 0) {
+            const delay = typeof toast.duration === 'number' && toast.duration > 0 ? toast.duration : 5000;
             setTimeout(() => {
                 removeToast(id);
-            }, toast.duration || 5000);
+            }, delay);
         }
 
         return id;
     }, [removeToast]);
 
+    const clearAll = useCallback(() => {
+        setToasts([]);
+    }, []);
+
+    const toastSuccess = useCallback(
+        (message: string, description?: string) =>
+            addToast({ type: 'success', message, description }),
+        [addToast]
+    );
+
+    const toastError = useCallback(
+        (message: string, description?: string) =>
+            addToast({ type: 'error', message, description }),
+        [addToast]
+    );
+
     return {
         toasts,
         addToast,
         removeToast,
+        clearAll,
+        toastSuccess,
+        toastError,
     };
 }
