@@ -2,7 +2,7 @@
 
 /**
  * @file Hook for managing withdrawal operations
- * 
+ *
  * Provides two-phase withdrawal functionality: request and complete.
  * Handles loading states and error management for withdrawal flows.
  */
@@ -22,24 +22,33 @@ export interface UseWithdrawReturn {
   requestWithdraw: (amount: number) => Promise<TransactionResult>;
   completeWithdraw: () => Promise<TransactionResult>;
   isLoading: boolean;
+  /** True when not loading and no error — ready for next action */
+  isIdle: boolean;
   error: string | null;
+  /** Timestamp (ms) of the most recent completed withdrawal, or null */
+  completedAt: number | null;
   reset: () => void;
 }
 
 /**
  * Hook to manage STX withdrawal operations.
- * 
+ *
  * Supports two-phase withdrawals: request (initiates withdrawal)
  * and complete (finalizes after lock period).
- * 
+ *
  * @returns Object containing withdraw functions, loading state, error, and reset.
  */
 export function useWithdraw(): UseWithdrawReturn {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [completedAt, setCompletedAt] = useState<number | null>(null);
 
   const requestWithdraw = useCallback(
     async (amount: number): Promise<TransactionResult> => {
+      if (!Number.isFinite(amount) || amount <= 0) {
+        throw new Error('Withdrawal amount must be greater than zero');
+      }
+
       setIsLoading(true);
       setError(null);
 
@@ -79,5 +88,13 @@ export function useWithdraw(): UseWithdrawReturn {
     setIsLoading(false);
   }, []);
 
-  return { requestWithdraw, completeWithdraw, isLoading, error, reset };
+  return {
+    requestWithdraw,
+    completeWithdraw,
+    isLoading,
+    isIdle: !isLoading && error === null,
+    error,
+    completedAt,
+    reset,
+  };
 }

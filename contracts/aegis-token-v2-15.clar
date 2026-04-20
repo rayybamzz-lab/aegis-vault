@@ -17,7 +17,7 @@
 (define-constant TOKEN-URI (some u"https://aegis.finance/token-metadata.json"))
 
 ;; Supply limits
-(define-constant MAX-SUPPLY u1000000000000000) ;; 1 billion tokens with 6 decimals
+(define-constant MAX-SUPPLY u1000000000000000) ;; 1 billion AGS tokens (u1000000 micro-units per token)
 
 ;; Error codes
 (define-constant ERR-NOT-AUTHORIZED (err u7001))
@@ -47,7 +47,7 @@
 ;; ============================================
 
 (define-private (is-authorized-minter (caller principal))
-  (or 
+  (or
     (is-eq caller CONTRACT-OWNER)
     (default-to false (map-get? authorized-minters caller))
   )
