@@ -23,11 +23,18 @@ export const API = {
 } as const;
 
 // Reward tier configuration with multipliers and base APY
+export const TIER_NAMES = {
+  BRONZE: 'Bronze',
+  SILVER: 'Silver',
+  GOLD: 'Gold',
+  PLATINUM: 'Platinum',
+} as const;
+
 export const TIERS = [
-  { name: 'Bronze', minStake: 100, multiplier: 1.0, color: '#CD7F32', baseApy: 12 },
-  { name: 'Silver', minStake: 1000, multiplier: 1.25, color: '#C0C0C0', baseApy: 15 },
-  { name: 'Gold', minStake: 10000, multiplier: 1.5, color: '#FFD700', baseApy: 18 },
-  { name: 'Platinum', minStake: 100000, multiplier: 2.0, color: '#E5E4E2', baseApy: 22 },
+  { name: TIER_NAMES.BRONZE, minStake: 100, multiplier: 1.0, color: '#CD7F32', baseApy: 12 },
+  { name: TIER_NAMES.SILVER, minStake: 1000, multiplier: 1.25, color: '#C0C0C0', baseApy: 15 },
+  { name: TIER_NAMES.GOLD, minStake: 10000, multiplier: 1.5, color: '#FFD700', baseApy: 18 },
+  { name: TIER_NAMES.PLATINUM, minStake: 100000, multiplier: 2.0, color: '#E5E4E2', baseApy: 22 },
 ] as const;
 
 // Block time and scheduling constants
