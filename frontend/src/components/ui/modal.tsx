@@ -73,7 +73,7 @@ export function Modal({
       requestAnimationFrame(() => setIsAnimating(true));
       document.addEventListener('keydown', handleKeyDown);
       document.body.style.overflow = 'hidden';
-      
+
       // Focus trap
       modalRef.current?.focus();
     } else {
@@ -93,7 +93,7 @@ export function Modal({
   const styles = variantStyles[variant];
 
   return (
-    <div 
+    <div
       className={`fixed inset-0 z-50 flex items-center justify-center p-4 transition-opacity duration-200
         ${isAnimating ? 'opacity-100' : 'opacity-0'}`}
       role="dialog"
@@ -109,7 +109,7 @@ export function Modal({
       <div
         ref={modalRef}
         tabIndex={-1}
-        className={`relative w-full ${sizeClasses[size]} bg-gray-800/95 border ${styles.border} 
+        className={`relative w-full ${sizeClasses[size]} bg-gray-800/95 border ${styles.border}
           rounded-2xl shadow-2xl transform transition-all duration-200 outline-none
           ${isAnimating ? 'scale-100 translate-y-0' : 'scale-95 translate-y-4'}`}
       >
@@ -133,8 +133,9 @@ export function Modal({
             </div>
             {showCloseButton && (
               <button
+                type="button"
                 onClick={onClose}
-                className="flex-shrink-0 p-2 text-gray-400 hover:text-white hover:bg-gray-700/50 
+                className="flex-shrink-0 p-2 text-gray-400 hover:text-white hover:bg-gray-700/50
                   rounded-lg transition-all duration-150"
                 aria-label="Close modal"
               >
@@ -145,7 +146,7 @@ export function Modal({
             )}
           </div>
         )}
-        
+
         {/* Content */}
         <div className="p-5 max-h-[60vh] overflow-y-auto custom-scrollbar">
           {children}
@@ -188,12 +189,12 @@ export function ConfirmModal({
 }: ConfirmModalProps) {
   const icon = variant === 'danger' ? (
     <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} 
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
         d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
     </svg>
   ) : (
     <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} 
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
         d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
     </svg>
   );
@@ -211,7 +212,7 @@ export function ConfirmModal({
           <button
             onClick={onClose}
             disabled={isLoading}
-            className="px-4 py-2 text-sm font-medium text-gray-300 hover:text-white 
+            className="px-4 py-2 text-sm font-medium text-gray-300 hover:text-white
               bg-gray-700 hover:bg-gray-600 rounded-lg transition-colors disabled:opacity-50"
           >
             {cancelText}
@@ -219,10 +220,10 @@ export function ConfirmModal({
           <button
             onClick={onConfirm}
             disabled={isLoading}
-            className={`px-4 py-2 text-sm font-medium text-white rounded-lg transition-colors 
+            className={`px-4 py-2 text-sm font-medium text-white rounded-lg transition-colors
               disabled:opacity-50 flex items-center gap-2
-              ${variant === 'danger' 
-                ? 'bg-red-600 hover:bg-red-700' 
+              ${variant === 'danger'
+                ? 'bg-red-600 hover:bg-red-700'
                 : 'bg-blue-600 hover:bg-blue-700'}`}
           >
             {isLoading && (
