@@ -24,6 +24,9 @@
 (define-constant BASE-REWARD-PER-DAY u5000000)  ;; 5 AGS tokens (6 decimals)
 (define-constant CLAIM-VALIDITY-BLOCKS u1008)   ;; Claims valid for ~7 days
 
+;; Basis points denominator (10000 = 100%)
+(define-constant BASIS-POINTS-DENOMINATOR u10000)
+
 ;; ============================================
 ;; DATA VARIABLES
 ;; ============================================
@@ -235,7 +238,7 @@
       (blocks-staked (- block-height (get start-block stake-data)))
       (days-staked (/ blocks-staked BLOCKS-PER-DAY))
       (base-rewards (* days-staked BASE-REWARD-PER-DAY))
-      (with-bonus (/ (* base-rewards (get bonus-multiplier stake-data)) u10000))
+      (with-bonus (/ (* base-rewards (get bonus-multiplier stake-data)) BASIS-POINTS-DENOMINATOR))
     )
     (if (> with-bonus (get total-claimed stake-data))
       (- with-bonus (get total-claimed stake-data))
